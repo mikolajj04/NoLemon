@@ -1,0 +1,6 @@
+@NoLemon.Api_HostAddress = http://localhost:5118
+
+GET {{NoLemon.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
