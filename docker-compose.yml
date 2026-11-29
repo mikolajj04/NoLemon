@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: nolemon-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nolemon
+      POSTGRES_PASSWORD: nolemon_dev_password
+      POSTGRES_DB: nolemon_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - nolemon_pgdata:/var/lib/postgresql/data
+
+volumes:
+  nolemon_pgdata:

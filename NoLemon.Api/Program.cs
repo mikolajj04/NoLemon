@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+using NoLemon.Api.Shared.Persistence;
 
 namespace NoLemon.Api
 {
@@ -14,7 +16,12 @@ namespace NoLemon.Api
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
 
-            var app = builder.Build();
+            var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+                ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+
+            builder.Services.AddDbContext<AppDbContext>(options => 
+            options.UseNpgsql(connectionString));
+                var app = builder.Build();
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
@@ -29,6 +36,15 @@ namespace NoLemon.Api
 
 
             app.MapControllers();
+
+            //data base connection health-check 
+            app.MapGet("/health", async (AppDbContext db, CancellationToken ct) =>
+            {
+                var canConnect = await db.Database.CanConnectAsync(ct);
+                return canConnect
+                    ? Results.Ok(new { status = "Healthy", database = "Connected", timestamp = DateTime.UtcNow })
+                    : Results.Problem("Database connection failed.", statusCode: StatusCodes.Status503ServiceUnavailable);
+            });
 
             app.Run();
         }
