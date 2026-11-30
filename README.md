@@ -6,6 +6,16 @@
 
 ---
 
+## 🖼️ Prototype Preview
+
+### Virtual Garage & Vehicle Service Passport (Driver View)
+![Virtual Garage and Vehicle Passport](docs/images/DemoShowcase1.jpg)
+
+### Active Repair Jobs Board (Workshop View)
+![Workshop Repair Jobs Board](docs/images/DemoShowcase2.jpg)
+
+---
+
 ## What's Included in `v0.1.0-alpha`
 
 First working backend skeleton of the **NoLemon** Modular Monolith built with **.NET 8**, **Entity Framework Core**, and **PostgreSQL 16**.
