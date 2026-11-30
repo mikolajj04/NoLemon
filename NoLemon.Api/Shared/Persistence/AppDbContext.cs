@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using NoLemon.Api.Modules.Vehicles;
-using NoLemon.Api.Modules.WorkShops;
+using NoLemon.Api.Modules.Workshops;
 
 namespace NoLemon.Api.Shared.Persistence;
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)

@@ -1,6 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using NoLemon.Api.Modules.WorkShops;
 
 namespace NoLemon.Api.Modules.Workshops;
 
