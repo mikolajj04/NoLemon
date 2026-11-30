@@ -1,6 +1,6 @@
 # NoLemon 🍋🚫
 
-![Version](https://img.shields.io/github/v/release/mikolajj04/NoLemon?include_prereleases&style=flat-square&color=blue)
+![Version](https://img.shields.io/badge/version-v0.1.0--alpha-blue?style=flat-square)
 
 > **Eliminating adverse selection and information asymmetry in automotive repair services.**
 
