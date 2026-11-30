@@ -34,7 +34,8 @@ namespace NoLemon.Api
 
             app.UseAuthorization();
 
-
+            app.UseDefaultFiles();
+            app.UseStaticFiles();
             app.MapControllers();
 
             //data base connection health-check 
