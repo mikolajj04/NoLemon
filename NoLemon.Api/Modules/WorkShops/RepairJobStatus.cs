@@ -6,7 +6,7 @@
         WaitingForParts = 2,
         InProgress = 3,
         ReadyForPickup = 4,
-        Completed = 1
+        Completed = 5
 
 
 
