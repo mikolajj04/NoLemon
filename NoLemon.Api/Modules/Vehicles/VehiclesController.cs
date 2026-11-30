@@ -1,0 +1,102 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using NoLemon.Api.Shared.Persistence;
+
+namespace NoLemon.Api.Modules.Vehicles;
+
+[ApiController]
+[Route("api/vehicles")]
+public class VehiclesController(AppDbContext db) : ControllerBase
+{
+    [HttpPost]
+    public async Task<ActionResult<VehicleResponse>> Create(
+        CreateVehicleRequest request,
+        CancellationToken ct)
+    {
+        var normalizedVin = request.Vin.Trim().ToUpperInvariant();
+
+        if (normalizedVin.Length != 17)
+        {
+            return BadRequest("VIN must be exactly 17 characters long.");
+        }
+
+        var exists = await db.Vehicles.AnyAsync(v => v.Vin == normalizedVin, ct);
+        if (exists)
+        {
+            return Conflict($"Vehicle with VIN '{normalizedVin}' already exists in the system.");
+        }
+
+        var vehicle = new Vehicle
+        {
+            Id = Guid.NewGuid(),
+            Vin = normalizedVin,
+            Make = request.Make.Trim(),
+            Model = request.Model.Trim(),
+            Engine = string.IsNullOrWhiteSpace(request.Engine) ? null : request.Engine.Trim(),
+            ProductionYear = request.ProductionYear,
+            OwnerName = request.OwnerName.Trim(),
+            CreatedAtUtc = DateTime.UtcNow
+        };
+
+        db.Vehicles.Add(vehicle);
+        await db.SaveChangesAsync(ct);
+
+        var response = new VehicleResponse(
+            vehicle.Id,
+            vehicle.Vin,
+            vehicle.Make,
+            vehicle.Model,
+            vehicle.Engine,
+            vehicle.ProductionYear,
+            vehicle.OwnerName,
+            vehicle.CreatedAtUtc);
+
+        return CreatedAtAction(nameof(GetByVin), new { vin = vehicle.Vin }, response);
+    }
+
+    [HttpGet("{vin}")]
+    public async Task<ActionResult<VehicleDetailsResponse>> GetByVin(
+        string vin,
+        CancellationToken ct)
+    {
+        var normalizedVin = vin.Trim().ToUpperInvariant();
+
+        var vehicle = await db.Vehicles
+            .AsNoTracking()
+            .FirstOrDefaultAsync(v => v.Vin == normalizedVin, ct);
+
+        if (vehicle is null)
+        {
+            return NotFound($"Vehicle with VIN '{normalizedVin}' was not found.");
+        }
+
+        var history = await db.RepairJobs
+            .AsNoTracking()
+            .Where(j => j.VehicleId == vehicle.Id)
+            .OrderByDescending(j => j.CreatedAtUtc)
+            .Select(j => new VehicleRepairHistoryItem(
+                j.Id,
+                j.Workshop.Name,
+                j.Workshop.City,
+                j.Title,
+                j.Description,
+                j.MileageKm,
+                j.EstimatedCost,
+                j.Status.ToString(),
+                j.CreatedAtUtc,
+                j.CompletedAtUtc))
+            .ToListAsync(ct);
+
+        var vehicleDto = new VehicleResponse(
+            vehicle.Id,
+            vehicle.Vin,
+            vehicle.Make,
+            vehicle.Model,
+            vehicle.Engine,
+            vehicle.ProductionYear,
+            vehicle.OwnerName,
+            vehicle.CreatedAtUtc);
+
+        return Ok(new VehicleDetailsResponse(vehicleDto, history));
+    }
+}

@@ -1,4 +1,4 @@
-﻿namespace NoLemon.Api.Modules.WorkShops
+﻿namespace NoLemon.Api.Modules.Workshops
 {
     public enum RepairJobStatus
     {

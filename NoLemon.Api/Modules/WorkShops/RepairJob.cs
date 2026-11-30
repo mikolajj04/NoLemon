@@ -1,6 +1,6 @@
 ﻿using NoLemon.Api.Modules.Vehicles;
 
-namespace NoLemon.Api.Modules.WorkShops
+namespace NoLemon.Api.Modules.Workshops
 {
     public class RepairJob
     {
@@ -19,6 +19,19 @@ namespace NoLemon.Api.Modules.WorkShops
 
         public DateTime CreatedAtUtc { get; set; }
         public DateTime? CompletedAtUtc { get; set; }
+
+        public void ChangeStatus(RepairJobStatus newStatus)
+        {
+            if(Status == RepairJobStatus.Completed)
+            {
+                throw new InvalidOperationException("Cannot change status of an already completed repair job.");
+            }
+            Status = newStatus;
+            if(newStatus == RepairJobStatus.Completed)
+            {
+                CompletedAtUtc = DateTime.UtcNow;
+            }
+        }
 
     }
 }
