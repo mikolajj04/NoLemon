@@ -22,6 +22,41 @@ namespace NoLemon.Api.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("NoLemon.Api.Modules.Auth.User", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<int>("Role")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.ToTable("users", (string)null);
+                });
+
             modelBuilder.Entity("NoLemon.Api.Modules.Vehicles.Vehicle", b =>
                 {
                     b.Property<Guid>("Id")
@@ -66,7 +101,7 @@ namespace NoLemon.Api.Migrations
                     b.ToTable("vehicles", (string)null);
                 });
 
-            modelBuilder.Entity("NoLemon.Api.Modules.WorkShops.RepairJob", b =>
+            modelBuilder.Entity("NoLemon.Api.Modules.Workshops.RepairJob", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -113,7 +148,7 @@ namespace NoLemon.Api.Migrations
                     b.ToTable("repair_jobs", (string)null);
                 });
 
-            modelBuilder.Entity("NoLemon.Api.Modules.WorkShops.Workshop", b =>
+            modelBuilder.Entity("NoLemon.Api.Modules.Workshops.Workshop", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -137,6 +172,9 @@ namespace NoLemon.Api.Migrations
                         .HasMaxLength(120)
                         .HasColumnType("character varying(120)");
 
+                    b.Property<Guid>("OwnerUserId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -146,10 +184,15 @@ namespace NoLemon.Api.Migrations
 
                     b.HasIndex("City");
 
+                    b.HasIndex("OwnerUserId");
+
+                    b.HasIndex("Name", "City", "Address")
+                        .IsUnique();
+
                     b.ToTable("workshops", (string)null);
                 });
 
-            modelBuilder.Entity("NoLemon.Api.Modules.WorkShops.RepairJob", b =>
+            modelBuilder.Entity("NoLemon.Api.Modules.Workshops.RepairJob", b =>
                 {
                     b.HasOne("NoLemon.Api.Modules.Vehicles.Vehicle", "Vehicle")
                         .WithMany()
@@ -157,7 +200,7 @@ namespace NoLemon.Api.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("NoLemon.Api.Modules.WorkShops.Workshop", "Workshop")
+                    b.HasOne("NoLemon.Api.Modules.Workshops.Workshop", "Workshop")
                         .WithMany("RepairJobs")
                         .HasForeignKey("WorkshopId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -168,7 +211,18 @@ namespace NoLemon.Api.Migrations
                     b.Navigation("Workshop");
                 });
 
-            modelBuilder.Entity("NoLemon.Api.Modules.WorkShops.Workshop", b =>
+            modelBuilder.Entity("NoLemon.Api.Modules.Workshops.Workshop", b =>
+                {
+                    b.HasOne("NoLemon.Api.Modules.Auth.User", "OwnerUser")
+                        .WithMany()
+                        .HasForeignKey("OwnerUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("OwnerUser");
+                });
+
+            modelBuilder.Entity("NoLemon.Api.Modules.Workshops.Workshop", b =>
                 {
                     b.Navigation("RepairJobs");
                 });
