@@ -85,11 +85,13 @@ function renderRandomVehicleBanner(vehicleName) {
                 </div>
             </div>
 
-            <div class="flex items-center gap-3">
-                <div id="healthBadge" class="flex items-center gap-2 text-xs px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300">
+            <div class="flex items-center gap-2 sm:gap-3 flex-wrap justify-end">
+                <div id="healthBadge" class="hidden sm:flex items-center gap-2 text-xs px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300">
                     <span id="healthDot" class="w-2 h-2 rounded-full bg-slate-500 animate-pulse"></span>
                     <span id="healthText">Sprawdzanie API...</span>
                 </div>
+
+                <div id="authArea" class="flex items-center gap-2"></div>
 
                 <button onclick="seedDemoData()" id="seedBtn"
                         class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 transition cursor-pointer">
@@ -123,6 +125,85 @@ function renderRandomVehicleBanner(vehicleName) {
 
         <!-- Toast Notification -->
         <div id="toast" class="hidden fixed bottom-5 right-5 z-50 max-w-md px-4 py-3 rounded-xl border shadow-2xl text-sm font-medium transition-all"></div>
+
+        <!-- Auth Modal -->
+        <div id="authModal" onclick="if (event.target === this) closeAuthModal()"
+             class="hidden fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl p-6 space-y-5">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-100">Konto NoLemon</h2>
+                        <p class="text-xs text-slate-400">Zaloguj się lub załóż konto, aby zarządzać autami i warsztatem.</p>
+                    </div>
+                    <button type="button" onclick="closeAuthModal()"
+                            class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition cursor-pointer">
+                        ✕
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-950 border border-slate-800 text-sm">
+                    <button type="button" id="authTabLogin" onclick="switchAuthTab('login')"
+                            class="py-1.5 rounded-lg font-medium transition cursor-pointer bg-amber-400 text-slate-950">
+                        Logowanie
+                    </button>
+                    <button type="button" id="authTabRegister" onclick="switchAuthTab('register')"
+                            class="py-1.5 rounded-lg font-medium transition cursor-pointer text-slate-400 hover:text-slate-200">
+                        Rejestracja
+                    </button>
+                </div>
+
+                <div id="authError" class="hidden px-3 py-2 rounded-lg bg-rose-950/80 border border-rose-500/40 text-xs text-rose-200"></div>
+
+                <!-- Login Form -->
+                <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-3 text-sm">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Email</label>
+                        <input id="loginEmail" type="email" required placeholder="jan@example.com"
+                               class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none" />
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Hasło</label>
+                        <input id="loginPassword" type="password" required placeholder="••••••••"
+                               class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none" />
+                    </div>
+                    <button type="submit" id="loginSubmitBtn"
+                            class="w-full mt-2 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold transition cursor-pointer">
+                        Zaloguj się
+                    </button>
+                </form>
+
+                <!-- Register Form -->
+                <form id="registerForm" onsubmit="handleRegister(event)" class="hidden space-y-3 text-sm">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Imię i nazwisko / nazwa</label>
+                        <input id="regFullName" type="text" required placeholder="Jan Kowalski"
+                               class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none" />
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Email</label>
+                        <input id="regEmail" type="email" required placeholder="jan@example.com"
+                               class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none" />
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Hasło (min. 8 znaków)</label>
+                        <input id="regPassword" type="password" minlength="8" required placeholder="Minimum 8 znaków"
+                               class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none" />
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Typ konta</label>
+                        <select id="regRole"
+                                class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none">
+                            <option value="1">🚗 Kierowca (Driver)</option>
+                            <option value="2">🔧 Warsztat (Workshop)</option>
+                        </select>
+                    </div>
+                    <button type="submit" id="registerSubmitBtn"
+                            class="w-full mt-2 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold transition cursor-pointer">
+                        Załóż konto
+                    </button>
+                </form>
+            </div>
+        </div>
 
         <!-- ==================== VIEW 1: DRIVER / BUYER ==================== -->
         <section id="view-driver" class="space-y-6">
@@ -217,12 +298,17 @@ function renderRandomVehicleBanner(vehicleName) {
 
             <!-- Workshop Selector Bar -->
             <div class="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div class="flex-1 flex flex-col sm:flex-row sm:items-center gap-3">
-                    <label class="text-xs font-medium text-slate-400 uppercase tracking-wider">Aktywny warsztat:</label>
-                    <select id="workshopSelect" onchange="loadWorkshopJobs()"
-                            class="flex-1 max-w-md px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm focus:border-amber-400 focus:outline-none">
-                        <option value="">-- Wybierz warsztat --</option>
-                    </select>
+                <div class="flex-1 space-y-1.5">
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                        <label class="text-xs font-medium text-slate-400 uppercase tracking-wider">Aktywny warsztat:</label>
+                        <select id="workshopSelect" onchange="handleWorkshopSelectChange()"
+                                class="flex-1 max-w-md px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm focus:border-amber-400 focus:outline-none">
+                            <option value="">-- Wybierz warsztat --</option>
+                        </select>
+                    </div>
+                    <p id="workshopOwnershipHint" class="text-[11px] text-slate-500">
+                        🟡 oznacza warsztat przypisany do Twojego konta. Wybór cudzego warsztatu wymaga logowania jako jego właściciel.
+                    </p>
                 </div>
 
                 <div class="flex items-center gap-3">
@@ -355,6 +441,213 @@ function renderRandomVehicleBanner(vehicleName) {
                 : 'px-4 py-2 rounded-lg text-sm font-medium transition cursor-pointer text-slate-400 hover:text-slate-200';
 
             if (!isDriver) loadWorkshops();
+        }
+
+        // ==================== AUTH / JWT SESSION ====================
+        const AUTH_STORAGE_KEY = 'nolemon_auth';
+        let loadedWorkshops = [];
+
+        function getAuthSession() {
+            try {
+                const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+                if (!raw) return null;
+                const session = JSON.parse(raw);
+                if (!session?.accessToken || !session?.user) return null;
+                if (session.expiresAtUtc && new Date(session.expiresAtUtc) <= new Date()) {
+                    localStorage.removeItem(AUTH_STORAGE_KEY);
+                    return null;
+                }
+                return session;
+            } catch {
+                localStorage.removeItem(AUTH_STORAGE_KEY);
+                return null;
+            }
+        }
+
+        function saveAuthSession(authResponse) {
+            localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authResponse));
+            renderAuthArea();
+        }
+
+        function clearAuthSession() {
+            localStorage.removeItem(AUTH_STORAGE_KEY);
+            renderAuthArea();
+        }
+
+        function getOptionalAuthHeaders(extraHeaders = {}) {
+            const session = getAuthSession();
+            if (!session) return { ...extraHeaders };
+            return { ...extraHeaders, Authorization: `Bearer ${session.accessToken}` };
+        }
+
+        async function authFetch(url, options = {}) {
+            const session = getAuthSession();
+            if (!session) {
+                showToast('Zaloguj się, aby wykonać tę akcję.', true);
+                openAuthModal('login');
+                return null;
+            }
+
+            const headers = {
+                ...(options.headers || {}),
+                Authorization: `Bearer ${session.accessToken}`
+            };
+
+            const res = await fetch(url, { ...options, headers });
+
+            if (res.status === 401) {
+                clearAuthSession();
+                showToast('Sesja wygasła lub token jest nieprawidłowy — zaloguj się ponownie.', true);
+                openAuthModal('login');
+                return res;
+            }
+
+            if (res.status === 403) {
+                showToast('Brak uprawnień do tego zasobu (403 Forbidden).', true);
+                return res;
+            }
+
+            return res;
+        }
+
+        function renderAuthArea() {
+            const container = document.getElementById('authArea');
+            const session = getAuthSession();
+
+            if (!session) {
+                container.innerHTML = `
+                    <button type="button" onclick="openAuthModal('login')"
+                            class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 transition cursor-pointer">
+                        🔑 Zaloguj / Zarejestruj
+                    </button>
+                `;
+                return;
+            }
+
+            const isWorkshop = session.user.role === 'Workshop';
+            const roleLabel = isWorkshop ? 'Warsztat' : 'Kierowca';
+            const roleClass = isWorkshop
+                ? 'bg-amber-400/15 text-amber-300 border-amber-400/30'
+                : 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+
+            container.innerHTML = `
+                <div class="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-800/90 border border-slate-700">
+                    <span class="text-xs font-medium text-slate-100 max-w-[120px] truncate" title="${esc(session.user.email)}">${esc(session.user.fullName)}</span>
+                    <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full border ${roleClass}">${roleLabel}</span>
+                    <button type="button" onclick="handleLogout()"
+                            class="text-[11px] text-slate-400 hover:text-rose-300 transition cursor-pointer pl-1">
+                        Wyloguj
+                    </button>
+                </div>
+            `;
+        }
+
+        function openAuthModal(tab = 'login') {
+            document.getElementById('authError').classList.add('hidden');
+            switchAuthTab(tab);
+            document.getElementById('authModal').classList.remove('hidden');
+        }
+
+        function closeAuthModal() {
+            document.getElementById('authModal').classList.add('hidden');
+            document.getElementById('authError').classList.add('hidden');
+        }
+
+        function switchAuthTab(tab) {
+            const isLogin = tab === 'login';
+            document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+            document.getElementById('registerForm').classList.toggle('hidden', isLogin);
+            document.getElementById('authError').classList.add('hidden');
+
+            document.getElementById('authTabLogin').className = isLogin
+                ? 'py-1.5 rounded-lg font-medium transition cursor-pointer bg-amber-400 text-slate-950'
+                : 'py-1.5 rounded-lg font-medium transition cursor-pointer text-slate-400 hover:text-slate-200';
+
+            document.getElementById('authTabRegister').className = !isLogin
+                ? 'py-1.5 rounded-lg font-medium transition cursor-pointer bg-amber-400 text-slate-950'
+                : 'py-1.5 rounded-lg font-medium transition cursor-pointer text-slate-400 hover:text-slate-200';
+        }
+
+        function showAuthError(message) {
+            const el = document.getElementById('authError');
+            el.textContent = message;
+            el.classList.remove('hidden');
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const btn = document.getElementById('loginSubmitBtn');
+            btn.disabled = true;
+            document.getElementById('authError').classList.add('hidden');
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: document.getElementById('loginEmail').value.trim(),
+                        password: document.getElementById('loginPassword').value
+                    })
+                });
+
+                if (!res.ok) {
+                    showAuthError(await res.text() || 'Nieprawidłowy email lub hasło.');
+                    return;
+                }
+
+                const auth = await res.json();
+                saveAuthSession(auth);
+                e.target.reset();
+                closeAuthModal();
+                showToast(`Zalogowano jako ${auth.user.fullName} (${auth.user.role}).`);
+                await loadWorkshops();
+            } catch {
+                showAuthError('Nie udało się połączyć z API.');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            const btn = document.getElementById('registerSubmitBtn');
+            btn.disabled = true;
+            document.getElementById('authError').classList.add('hidden');
+
+            try {
+                const res = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        fullName: document.getElementById('regFullName').value.trim(),
+                        email: document.getElementById('regEmail').value.trim(),
+                        password: document.getElementById('regPassword').value,
+                        role: parseInt(document.getElementById('regRole').value, 10)
+                    })
+                });
+
+                if (!res.ok) {
+                    showAuthError(await res.text() || 'Nie udało się założyć konta.');
+                    return;
+                }
+
+                const auth = await res.json();
+                saveAuthSession(auth);
+                e.target.reset();
+                closeAuthModal();
+                showToast(`Utworzono konto i zalogowano jako ${auth.user.fullName}!`);
+                await loadWorkshops();
+            } catch {
+                showAuthError('Nie udało się połączyć z API.');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function handleLogout() {
+            clearAuthSession();
+            showToast('Wylogowano z konta.');
+            loadWorkshops();
         }
 
         // ==================== HEALTH CHECK ====================
@@ -516,14 +809,17 @@ function renderQuickVins() {
                 ownerName: document.getElementById('vOwner').value.trim()
             };
 
-            const res = await fetch('/api/vehicles', {
+            const res = await authFetch('/api/vehicles', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             });
 
+            if (!res) return;
             if (!res.ok) {
-                showToast(await res.text() || 'Błąd rejestracji pojazdu.', true);
+                if (res.status !== 401 && res.status !== 403) {
+                    showToast(await res.text() || 'Błąd rejestracji pojazdu.', true);
+                }
                 return;
             }
 
@@ -536,27 +832,80 @@ function renderQuickVins() {
 
         // ==================== WORKSHOPS & JOBS ====================
         function toggleNewWorkshopModal() {
+            const session = getAuthSession();
+            if (!session || session.user.role !== 'Workshop') {
+                showToast('Tylko zalogowane konto Warsztatu może dodać nowy warsztat.', true);
+                openAuthModal(session ? 'register' : 'login');
+                return;
+            }
             document.getElementById('newWorkshopBox').classList.toggle('hidden');
         }
 
+        function renderNotOwnerState(workshop) {
+            const listEl = document.getElementById('jobsList');
+            document.getElementById('jobsCountBadge').textContent = 'Zablokowane';
+            const session = getAuthSession();
+            const msg = !session
+                ? 'Zaloguj się jako właściciel tego warsztatu, aby zobaczyć i edytować zlecenia.'
+                : `Warsztat „${esc(workshop.name)}” należy do innego konta. Zaloguj się na konto właściciela.`;
+            listEl.innerHTML = `
+                <div class="p-8 rounded-2xl bg-slate-900/60 border border-amber-400/25 text-center space-y-3">
+                    <div class="text-2xl">🔒</div>
+                    <p class="text-sm text-slate-300">${msg}</p>
+                    <button type="button" onclick="openAuthModal('login')"
+                            class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-semibold transition cursor-pointer">
+                        🔑 Zaloguj się jako właściciel
+                    </button>
+                </div>
+            `;
+        }
+
+        function handleWorkshopSelectChange() {
+            const workshopId = document.getElementById('workshopSelect').value;
+            const selected = loadedWorkshops.find(w => w.id === workshopId);
+
+            if (selected && !selected.isOwner) {
+                renderNotOwnerState(selected);
+                showToast('Ten warsztat nie należy do Twojego konta — zaloguj się jako właściciel.', true);
+                openAuthModal('login');
+                return;
+            }
+
+            loadWorkshopJobs();
+        }
+
         async function loadWorkshops(selectIdToKeep = null) {
-            const res = await fetch('/api/workshops');
+            const res = await fetch('/api/workshops', {
+                headers: getOptionalAuthHeaders()
+            });
             if (!res.ok) return;
             const workshops = await res.json();
+            loadedWorkshops = workshops;
 
             const select = document.getElementById('workshopSelect');
             const currentVal = selectIdToKeep || select.value;
 
             select.innerHTML = `<option value="">-- Wybierz warsztat (${workshops.length}) --</option>` +
-                workshops.map(w => `<option value="${w.id}">${esc(w.name)} — ${esc(w.city)} (${esc(w.address)})</option>`).join('');
+                workshops.map(w => {
+                    const marker = w.isOwner ? '🟡 ' : '';
+                    return `<option value="${w.id}">${marker}${esc(w.name)} — ${esc(w.city)} (${esc(w.address)})</option>`;
+                }).join('');
 
+            const ownWorkshop = workshops.find(w => w.isOwner);
             if (currentVal && workshops.some(w => w.id === currentVal)) {
                 select.value = currentVal;
+            } else if (ownWorkshop) {
+                select.value = ownWorkshop.id;
             } else if (workshops.length > 0) {
                 select.value = workshops[0].id;
             }
 
-            if (select.value) loadWorkshopJobs();
+            if (select.value) {
+                await loadWorkshopJobs();
+            } else {
+                document.getElementById('jobsCountBadge').textContent = '0 zleceń';
+                document.getElementById('jobsList').innerHTML = `<div class="p-8 rounded-2xl bg-slate-900/40 border border-dashed border-slate-800 text-center text-sm text-slate-400">Brak warsztatów. Zaloguj się jako Warsztat i dodaj pierwszy lub kliknij „Załaduj dane demo”.</div>`;
+            }
         }
 
         async function handleCreateWorkshop(e) {
@@ -568,14 +917,17 @@ function renderQuickVins() {
                 phoneNumber: document.getElementById('wPhone').value.trim()
             };
 
-            const res = await fetch('/api/workshops', {
+            const res = await authFetch('/api/workshops', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             });
 
+            if (!res) return;
             if (!res.ok) {
-                showToast('Nie udało się dodać warsztatu.', true);
+                if (res.status !== 401 && res.status !== 403) {
+                    showToast(await res.text() || 'Nie udało się dodać warsztatu.', true);
+                }
                 return;
             }
 
@@ -592,12 +944,19 @@ function renderQuickVins() {
             const listEl = document.getElementById('jobsList');
 
             if (!workshopId) {
+                document.getElementById('jobsCountBadge').textContent = '0 zleceń';
                 listEl.innerHTML = `<div class="p-8 rounded-2xl bg-slate-900/40 border border-dashed border-slate-800 text-center text-sm text-slate-400">Wybierz warsztat z listy powyżej.</div>`;
                 return;
             }
 
-            const res = await fetch(`/api/workshops/${workshopId}/jobs?includeCompleted=${includeCompleted}`);
-            if (!res.ok) return;
+            const selected = loadedWorkshops.find(w => w.id === workshopId);
+            if (selected && !selected.isOwner) {
+                renderNotOwnerState(selected);
+                return;
+            }
+
+            const res = await authFetch(`/api/workshops/${workshopId}/jobs?includeCompleted=${includeCompleted}`);
+            if (!res || !res.ok) return;
             const jobs = await res.json();
 
             document.getElementById('jobsCountBadge').textContent = `${jobs.length} zleceń`;
@@ -663,14 +1022,17 @@ function renderQuickVins() {
                 estimatedCost: parseFloat(document.getElementById('jCost').value)
             };
 
-            const res = await fetch(`/api/workshops/${workshopId}/jobs`, {
+            const res = await authFetch(`/api/workshops/${workshopId}/jobs`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             });
 
+            if (!res) return;
             if (!res.ok) {
-                showToast(await res.text() || 'Nie udało się otworzyć zlecenia.', true);
+                if (res.status !== 401 && res.status !== 403) {
+                    showToast(await res.text() || 'Nie udało się otworzyć zlecenia.', true);
+                }
                 return;
             }
 
@@ -680,14 +1042,17 @@ function renderQuickVins() {
         }
 
         async function advanceJobStatus(workshopId, jobId, nextStatusId) {
-            const res = await fetch(`/api/workshops/${workshopId}/jobs/${jobId}/status`, {
+            const res = await authFetch(`/api/workshops/${workshopId}/jobs/${jobId}/status`, {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ status: nextStatusId })
             });
 
+            if (!res) return;
             if (!res.ok) {
-                showToast(await res.text() || 'Nie udało się zmienić statusu.', true);
+                if (res.status !== 401 && res.status !== 403) {
+                    showToast(await res.text() || 'Nie udało się zmienić statusu.', true);
+                }
                 return;
             }
 
@@ -700,13 +1065,22 @@ function renderQuickVins() {
         // ==================== 1-CLICK DEMO SEEDER VIA API ====================
 // ==================== 1-CLICK DEMO SEEDER VIA API ====================
 async function seedDemoData() {
+    const session = getAuthSession();
+    if (!session || session.user.role !== 'Workshop') {
+        showToast('Zaloguj się na konto Warsztatu, aby załadować dane demo.', true);
+        openAuthModal(session ? 'register' : 'login');
+        return;
+    }
+
     const btn = document.getElementById('seedBtn');
     btn.disabled = true;
     btn.textContent = 'Ładowanie...';
 
     try {
         // 1. Pobierz istniejące warsztaty, aby uniknąć duplikatów przy ponownym kliknięciu
-        const existingRes = await fetch('/api/workshops');
+        const existingRes = await fetch('/api/workshops', {
+            headers: getOptionalAuthHeaders()
+        });
         const existingWorkshops = existingRes.ok ? await existingRes.json() : [];
 
         const demoWorkshops = [
@@ -734,14 +1108,16 @@ async function seedDemoData() {
         for (const w of demoWorkshops) {
             const found = existingWorkshops.find(ew => ew.name === w.name);
             if (found) {
-                workshops.push(found);
+                if (found.isOwner) {
+                    workshops.push(found);
+                }
             } else {
-                const res = await fetch('/api/workshops', {
+                const res = await authFetch('/api/workshops', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(w)
                 });
-                if (res.ok) workshops.push(await res.json());
+                if (res && res.ok) workshops.push(await res.json());
             }
         }
 
@@ -790,7 +1166,7 @@ async function seedDemoData() {
         ];
 
         for (const v of demoVehicles) {
-            await fetch('/api/vehicles', {
+            await authFetch('/api/vehicles', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(v)
@@ -799,14 +1175,14 @@ async function seedDemoData() {
 
         // Helper do tworzenia zlecenia i opcjonalnego ustawienia statusu
         async function createSeedJob(workshopId, jobPayload, targetStatus = null) {
-            const jobRes = await fetch(`/api/workshops/${workshopId}/jobs`, {
+            const jobRes = await authFetch(`/api/workshops/${workshopId}/jobs`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(jobPayload)
             });
-            if (jobRes.ok && targetStatus && targetStatus !== 1) {
+            if (jobRes && jobRes.ok && targetStatus && targetStatus !== 1) {
                 const createdJob = await jobRes.json();
-                await fetch(`/api/workshops/${workshopId}/jobs/${createdJob.id}/status`, {
+                await authFetch(`/api/workshops/${workshopId}/jobs/${createdJob.id}/status`, {
                     method: 'PATCH',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ status: targetStatus })
@@ -889,6 +1265,10 @@ async function seedDemoData() {
 
 
     // Init
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeAuthModal();
+    });
+    renderAuthArea();
     renderQuickVins();
     checkHealth();
     setInterval(checkHealth, 15000);

@@ -12,7 +12,8 @@
         string City,
         string Address,
         string PhoneNumber,
-        DateTime CreatedAtUtc);
+        DateTime CreatedAtUtc,
+        bool IsOwner);
 
     public record CreateRepairJobRequest(
         string VehicleVin,
