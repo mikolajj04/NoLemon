@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NoLemon.Api.Shared.Persistence;
 
@@ -8,6 +9,7 @@ namespace NoLemon.Api.Modules.Vehicles;
 [Route("api/vehicles")]
 public class VehiclesController(AppDbContext db) : ControllerBase
 {
+    [Authorize]
     [HttpPost]
     public async Task<ActionResult<VehicleResponse>> Create(
         CreateVehicleRequest request,
@@ -54,6 +56,7 @@ public class VehiclesController(AppDbContext db) : ControllerBase
         return CreatedAtAction(nameof(GetByVin), new { vin = vehicle.Vin }, response);
     }
 
+    [AllowAnonymous]
     [HttpGet("{vin}")]
     public async Task<ActionResult<VehicleDetailsResponse>> GetByVin(
         string vin,
