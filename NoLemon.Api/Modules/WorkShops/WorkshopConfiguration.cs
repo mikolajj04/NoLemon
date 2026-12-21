@@ -15,5 +15,10 @@ public class WorkshopConfiguration : IEntityTypeConfiguration<Workshop>
         builder.HasIndex(w => w.City);
         builder.Property(w => w.Address).IsRequired().HasMaxLength(200);
         builder.Property(w => w.PhoneNumber).IsRequired().HasMaxLength(20);
+        builder.HasIndex(w => w.OwnerUserId);
+        builder.HasOne(w => w.OwnerUser)
+            .WithMany()
+            .HasForeignKey(w => w.OwnerUserId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
