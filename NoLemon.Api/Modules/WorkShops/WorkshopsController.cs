@@ -42,7 +42,8 @@ public class WorkshopsController(AppDbContext db) : ControllerBase
             workshop.City,
             workshop.Address,
             workshop.PhoneNumber,
-            workshop.CreatedAtUtc);
+            workshop.CreatedAtUtc,
+            IsOwner: true);
 
         return Created($"/api/workshops/{workshop.Id}", response);
     }
@@ -61,6 +62,7 @@ public class WorkshopsController(AppDbContext db) : ControllerBase
             query = query.Where(w => w.City.ToLower() == normalizedCity);
         }
 
+        var currentUserId = GetCurrentUserId();
         var workshops = await query
             .OrderBy(w => w.Name)
             .Select(w => new WorkshopResponse(
@@ -69,7 +71,8 @@ public class WorkshopsController(AppDbContext db) : ControllerBase
                 w.City,
                 w.Address,
                 w.PhoneNumber,
-                w.CreatedAtUtc))
+                w.CreatedAtUtc,
+                currentUserId.HasValue && w.OwnerUserId == currentUserId.Value))
             .ToListAsync(ct);
 
         return Ok(workshops);
