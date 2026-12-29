@@ -85,6 +85,9 @@ namespace NoLemon.Api.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<Guid>("OwnerUserId")
+                        .HasColumnType("uuid");
+
                     b.Property<int>("ProductionYear")
                         .HasColumnType("integer");
 
@@ -94,6 +97,8 @@ namespace NoLemon.Api.Migrations
                         .HasColumnType("character varying(17)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OwnerUserId");
 
                     b.HasIndex("Vin")
                         .IsUnique();
@@ -190,6 +195,17 @@ namespace NoLemon.Api.Migrations
                         .IsUnique();
 
                     b.ToTable("workshops", (string)null);
+                });
+
+            modelBuilder.Entity("NoLemon.Api.Modules.Vehicles.Vehicle", b =>
+                {
+                    b.HasOne("NoLemon.Api.Modules.Auth.User", "OwnerUser")
+                        .WithMany()
+                        .HasForeignKey("OwnerUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("OwnerUser");
                 });
 
             modelBuilder.Entity("NoLemon.Api.Modules.Workshops.RepairJob", b =>
