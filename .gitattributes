@@ -1,0 +1,5 @@
+# Exclude frontend SPA files from GitHub language stats (keep normal PR diffs)
+NoLemon.Api/wwwroot/** linguist-detectable=false
+*.html linguist-detectable=false
+*.css linguist-detectable=false
+*.js linguist-detectable=false
