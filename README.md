@@ -37,5 +37,4 @@ First working backend skeleton of the **NoLemon** Modular Monolith built with **
   - `PATCH /api/workshops/{workshopId}/jobs/{jobId}/status` — Transition repair job states (`Accepted` → `WaitingForParts` → `InProgress` → `ReadyForPickup` → `Completed`).
 
 
-## 📄 Project Documentation
-* 🔗 **[Download Project Specification (.docx)](https://polslpl-my.sharepoint.com/:w:/g/personal/mp316168_student_polsl_pl/IQAfJfgpBMMAQqbmYq304HtwAc7Y5ACnszlfyQeztw2vNLg?rtime=6ymwVAw_30g)** *(local repository document)*
+
