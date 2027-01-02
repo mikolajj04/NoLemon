@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NoLemon.Api.Shared.Persistence;
@@ -9,12 +10,17 @@ namespace NoLemon.Api.Modules.Vehicles;
 [Route("api/vehicles")]
 public class VehiclesController(AppDbContext db) : ControllerBase
 {
-    [Authorize]
+    [Authorize(Roles="Driver")]
     [HttpPost]
     public async Task<ActionResult<VehicleResponse>> Create(
         CreateVehicleRequest request,
         CancellationToken ct)
     {
+        var userId = GetCurrentUserId();
+        if(userId == null)
+        {
+            return Unauthorized("You are not authorized");
+        }
         var normalizedVin = request.Vin.Trim().ToUpperInvariant();
 
         if (normalizedVin.Length != 17)
@@ -37,7 +43,8 @@ public class VehiclesController(AppDbContext db) : ControllerBase
             Engine = string.IsNullOrWhiteSpace(request.Engine) ? null : request.Engine.Trim(),
             ProductionYear = request.ProductionYear,
             OwnerName = request.OwnerName.Trim(),
-            CreatedAtUtc = DateTime.UtcNow
+            CreatedAtUtc = DateTime.UtcNow,
+            OwnerUserId = userId.Value
         };
 
         db.Vehicles.Add(vehicle);
@@ -101,5 +108,39 @@ public class VehiclesController(AppDbContext db) : ControllerBase
             vehicle.CreatedAtUtc);
 
         return Ok(new VehicleDetailsResponse(vehicleDto, history));
+    }
+    [Authorize(Roles = "Driver")]
+    [HttpGet("mine")]
+    public async Task<ActionResult<List<VehicleResponse>>> GetMineVehicles(CancellationToken ct) {
+        var userId = GetCurrentUserId();
+        if(userId == null)
+        {
+            return Unauthorized("You are not authorized");
+        }
+        var userVehicleList = await db.Vehicles
+            .AsNoTracking()
+            .Where(v => v.OwnerUserId == userId.Value)
+            .OrderByDescending(v => v.CreatedAtUtc)
+            .Select(v => new VehicleResponse(
+                v.Id,
+                v.Vin,
+                v.Make,
+                v.Model,
+                v.Engine,
+                v.ProductionYear,
+                v.OwnerName,
+                v.CreatedAtUtc)).ToListAsync(ct);
+
+        return Ok(userVehicleList);
+        
+    }
+
+
+    private Guid? GetCurrentUserId()
+    {
+        var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier) 
+            ?? User.FindFirstValue("sub");
+
+        return Guid.TryParse(userIdValue, out var userId) ? userId : null;
     }
 }

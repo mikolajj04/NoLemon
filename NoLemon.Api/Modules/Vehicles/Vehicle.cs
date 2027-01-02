@@ -1,4 +1,6 @@
-﻿namespace NoLemon.Api.Modules.Vehicles
+﻿using NoLemon.Api.Modules.Auth;
+
+namespace NoLemon.Api.Modules.Vehicles
 {
     public class Vehicle
     {
@@ -10,6 +12,9 @@
         public int ProductionYear { get; set; }
         public string OwnerName { get; set; } = string.Empty;
         public DateTime CreatedAtUtc { get; set; }
+        public Guid OwnerUserId { get; set; }
+        public User OwnerUser { get; set; } = null!;
+
 
 
     }

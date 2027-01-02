@@ -16,6 +16,9 @@ public class VehicleConfiguration : IEntityTypeConfiguration<Vehicle>
             .IsRequired()
             .HasMaxLength(100);
         builder.Property(v => v.Engine).HasMaxLength(80);
+        builder.HasIndex(v => v.OwnerUserId);
+        builder.HasOne(v => v.OwnerUser).WithMany().HasForeignKey(v => v.OwnerUserId).OnDelete(DeleteBehavior.Restrict);
+      
     }
 }
 
